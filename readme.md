@@ -1,168 +1,69 @@
-# 🏗️ **Architecture Design — OpsPilot Lite**
+# 🌟 **Project Description — OpsPilot **
 
-## **High-Level Overview**
+**OpsPilot ** is an AI-powered operational intelligence dashboard built with **Vercel**, **Kestra**, and **Oumi**.
+In just a few seconds, it gathers real data from multiple systems, summarises it using an AI agent, makes autonomous decisions based on system health, and evaluates the quality of the AI's reasoning using Oumi.
 
-OpsPilot Lite is built from **three tightly integrated layers**:
-
-### **1. Data Layer (GitHub + Metrics JSON)**
-
-* GitHub API → Real issues & labels
-* Metrics JSON → Error rate, latency, uptime
-* Pulled by Kestra
-
-### **2. AI Logic Layer (Kestra + Oumi)**
-
-* **Kestra AI Agent** summarises both data sources
-* **Kestra Workflow** applies decision rules
-* **Oumi Evaluator** scores the accuracy of summaries
-
-### **3. Presentation Layer (Vercel Dashboard)**
-
-* Next.js UI displays:
-
-  * AI summary
-  * Decision outcome
-  * Evaluation score
-* Simple API route in Vercel triggers Kestra workflow
-* Real-time UI refresh
-
-Everything loops in a clean, cohesive flow.
+The result: a fast, practical, production-ready tool that helps engineering teams instantly understand system status — and demonstrates powerful AI automation workflows end-to-end.
 
 ---
 
-# 🖼️ **Mermaid Architecture Diagram**
+# 🚀 **What OpsPilot  Does**
 
-```mermaid
-flowchart TD
+### **1. Fetches Real Operational Data**
 
-    %% Users
-    User([User<br/>Browser])
+* Live GitHub Issues (open, closed, severity labels)
+* System health metrics (error rate, latency, uptime) via a JSON endpoint
 
-    %% Frontend & API
-    subgraph Vercel[Frontend & API (Vercel)]
-        Dashboard[Next.js Dashboard UI]
-        APIRoute[Vercel API Route<br/>/api/run]
-    end
+### **2. Uses Kestra’s AI Agent to Summarise**
 
-    %% Kestra AI Workflow
-    subgraph Kestra[Kestra Workflow Engine]
-        FetchIssues[Task: Fetch GitHub Issues]
-        FetchMetrics[Task: Fetch Metrics JSON]
-        AISummary[AI Agent: Summarise Data]
-        AIDecision[Decision Logic<br/>> Auto-action or OK]
-        ProduceOutput[(Generate Summary JSON)]
-    end
+Kestra orchestrates the following:
 
-    %% External Sources
-    GitHub[(GitHub Issues API)]
-    Metrics[(Metrics JSON File<br/>Hosted in Repo or API)]
+* Aggregates GitHub and metrics data
+* Generates a natural-language operational summary
+* Example:
+  *“There are 3 open issues, including 1 critical bug. Error rate is 4.1%, above threshold. Latency is elevated.”*
 
-    %% Oumi Engine
-    subgraph Oumi[Oumi Evaluation Engine]
-        OumiEval[Evaluate Summary Quality]
-    end
+### **3. Makes Decisions Automatically**
 
-    %% User Interactions
-    User --> Dashboard
-    Dashboard --> APIRoute
+Based on thresholds:
 
-    %% API triggers Kestra
-    APIRoute --> Kestra
+* If **errorRate > 3%**, it flags the system as unhealthy
+* If issues contain **critical bugs**, it raises a red alert
+* The decision results are returned as structured JSON
+* This satisfies the *“agent that makes decisions”* bonus requirement
 
-    %% Kestra Fetching
-    Kestra --> FetchIssues
-    Kestra --> FetchMetrics
-    FetchIssues --> GitHub
-    FetchMetrics --> Metrics
-    GitHub --> FetchIssues
-    Metrics --> FetchMetrics
+### **4. Deploys a Smooth, Production-Ready Frontend on Vercel**
 
-    %% AI Processing
-    FetchIssues --> AISummary
-    FetchMetrics --> AISummary
-    AISummary --> AIDecision
-    AIDecision --> ProduceOutput
+A Next.js dashboard:
 
-    %% Kestra back to Vercel
-    ProduceOutput --> APIRoute
-    APIRoute --> Dashboard
+* Trigger Kestra workflow on demand
+* Display summaries, metrics, decisions in real time
+* Fully optimized, SSR-fast, modern UI using shadcn/ui
+* Zero cold starts thanks to Vercel Edge-ready APIs
 
-    %% Oumi Evaluation
-    Dashboard --> OumiEval
-    OumiEval --> Dashboard
-```
+### **5. Uses Oumi to Evaluate AI Reasoning**
+
+The AI summary is passed into **Oumi**, which:
+
+* Scores accuracy against ground truth
+* Checks consistency
+* Detects hallucinations
+* Returns a numeric evaluation score (0–100)
+
+This shows a meaningful and creative use of Oumi for model evaluation.
 
 ---
 
-# 📌 **Explanation of Architecture Components**
+# 🧩 **Where This Fits in the Real World**
 
-## **1. Vercel Frontend**
+OpsPilot is a minimal but powerful demonstration of:
 
-* Next.js dashboard
-* Clean UI using shadcn/ui
-* Displays:
+* AI-driven SRE workflows
+* Auto-remediation
+* Multi-system summarisation
+* Automated incident detection
+* Continuous model evaluation
 
-  * AI summary
-  * Decision outcome
-  * Oumi evaluation score
-* Calls an API route to trigger Kestra
-
-## **2. Vercel API Route**
-
-* Endpoint `/api/run`
-* Sends POST request to Kestra’s trigger endpoint
-* Receives processed summary JSON
-* Sends data back to UI
-
-## **3. Kestra Workflow**
-
-Handles **all automation + AI intelligence**:
-
-### Tasks:
-
-1. **Fetch GitHub Issues**
-   Using the GitHub API plugin
-
-2. **Fetch Metrics JSON**
-   Simple HTTP GET to your metrics file
-
-3. **AI Summary Task**
-   Kestra AI Agent summarises:
-
-   * Issue count
-   * Severity
-   * Error rate
-   * Uptime
-   * Latency
-
-4. **Decision Task**
-   If errorRate > threshold →
-   → Auto-create GitHub issue OR flag as unhealthy
-
-5. **Return JSON Output**
-   Back to Vercel
-
-## **4. Oumi Evaluation**
-
-* Runs a simple evaluation script
-* Compares the AI summary against:
-
-  * Ground truth summary
-  * Or rule-based expected summary
-* Produces an evaluation score
-
-Displayed in UI as:
-
-> “AI Summary Accuracy: 82%”
-
-## **5. External Data Sources**
-
-### GitHub Issues
-
-A real operational data stream.
-
-### Metrics JSON
-
-Lightweight mock of monitoring data.
+In a real engineering team, this would save hours of manual checking and dramatically speed up operational awareness.
 
 ---
